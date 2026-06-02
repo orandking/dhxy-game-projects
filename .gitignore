@@ -1,0 +1,80 @@
+# 资源文件排除
+resource/
+img/
+inkImg/
+skin/
+map/
+shadow/
+assets/prefabs/
+assets/resources/
+assets/scenes/
+
+# 图片文件
+*.png
+*.jpg
+*.gif
+*.bmp
+*.ico
+
+# 音频文件
+*.mp3
+*.ogg
+*.wav
+*.midi
+
+# 视频文件
+*.mp4
+*.avi
+
+# 精灵/动画文件
+*.tcp
+*.was
+
+# 压缩文件
+*.zip
+*.rar
+*.7z
+*.tar.gz
+
+# 编译输出
+bin/
+classes/
+target/
+build/
+out/
+.tmp-*/
+
+# IDE 配置
+.idea/
+*.iml
+*.ipr
+*.iws
+.settings/
+.classpath
+.project
+
+# 版本控制
+.svn/
+.git/
+
+# 日志文件
+*.log
+gs_log/
+
+# 临时文件
+*.tmp
+*.temp
+*.bak
+*.swp
+.deploy-stage/
+
+# 分析报告文件
+*.txt
+*.md
+
+# Maven 包装器
+.mvn/
+
+# 部署相关
+deploy/
+GameH5Client-deploy-*.zip

@@ -1,0 +1,598 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=no">
+  <title>大话西游 H5 客户端</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="/assets/styles/main.css">
+</head>
+<body>
+  <div id="appRoot" class="app">
+    <main class="main">
+      <section id="launcherView" class="launcher-stage">
+        <div class="pc-login-client">
+          <div class="login-sky" aria-hidden="true">
+            <div class="login-moon"></div>
+            <div class="login-cloud cloud-a"></div>
+            <div class="login-cloud cloud-b"></div>
+            <div class="login-boat"></div>
+            <img class="login-wukong" src="/assets/tcp/role/400507/stand.tcp/0/0.png" alt="">
+          </div>
+
+          <div class="login-logo">
+            <div class="brand-kicker">天启部落</div>
+            <h1 class="title">大话西游 H5</h1>
+          </div>
+
+          <div class="flow-steps">
+            <span data-step-marker="server" class="active">选服</span>
+            <span data-step-marker="auth">登录</span>
+            <span data-step-marker="area">区服</span>
+            <span data-step-marker="role">角色</span>
+            <span data-step-marker="create">建角</span>
+          </div>
+
+          <div class="launcher-panel-head">
+            <div>
+              <div class="mini-title">当前流程</div>
+              <div id="flowStatus" class="flow-status">选择推荐服务器后登录</div>
+            </div>
+            <span id="status" class="status">未连接</span>
+          </div>
+
+          <section id="connectView" class="login-layer server-card">
+            <div class="server-main">
+              <div>
+                <h2>推荐服务器</h2>
+                <div class="server-name">天界 · 本地1区</div>
+                <div class="server-meta">GameServer 127.0.0.1:7100 / Proxy 127.0.0.1:9000</div>
+              </div>
+              <div class="server-state" id="launcherOnline">未连接</div>
+            </div>
+            <details class="advanced-connect">
+              <summary>高级连接参数</summary>
+              <div class="row compact-row">
+                <input id="proxyUrl" value="ws://127.0.0.1:9000" aria-label="Proxy 地址">
+                <input id="gameHost" value="127.0.0.1" aria-label="游戏服务器地址">
+                <input id="gamePort" value="7100" aria-label="游戏服务器端口">
+              </div>
+            </details>
+            <div class="row action-row">
+              <button id="connectBtn" class="ghost-btn">连接服务</button>
+              <button id="disconnectBtn" class="ghost-btn" disabled>断开</button>
+            </div>
+          </section>
+
+          <section id="authView" class="login-layer auth-layer">
+            <div class="tabs">
+              <button id="loginTab" class="active">账号登录</button>
+              <button id="registerTab">注册账号</button>
+            </div>
+            <div id="loginBox" class="grid login-form">
+              <div class="field"><label>账号</label><input id="loginUser" value="x313611232" autocomplete="username"></div>
+              <div class="field"><label>密码</label><input id="loginPwd" type="password" value="313611232" autocomplete="current-password"></div>
+              <button id="loginBtn" class="primary-btn">进入游戏</button>
+              <div class="small">未连接时会先自动连接 Proxy 和 GameServer，再发送登录。</div>
+            </div>
+            <div id="registerBox" class="grid login-form hidden">
+              <div class="field"><label>账号（8-20 位字母+数字）</label><input id="regUser" placeholder="例如 test1234" autocomplete="username"></div>
+              <div class="field"><label>密码（6-16 位）</label><input id="regPwd" type="password" placeholder="密码" autocomplete="new-password"></div>
+              <div class="field"><label>安全码（6-16 位）</label><input id="regSafety" value="123456"></div>
+              <div class="field"><label>推荐码（服务端必填）</label><input id="regTuiji" placeholder="请输入推荐码"></div>
+              <button id="registerBtn" class="primary-btn">创建账号</button>
+            </div>
+          </section>
+
+          <section id="areaView" class="login-layer area-layer hidden">
+            <div class="area-tabs" aria-hidden="true">
+              <span>地界</span><span>魔界</span><span class="active">推荐</span><span>天界</span><span>人界</span>
+            </div>
+            <div class="flow-card-title">
+              <h2>选择区服</h2>
+              <span>推荐</span>
+            </div>
+            <div id="areaList" class="area-list"></div>
+            <div class="area-footer">
+              <span>默认网络</span>
+              <button id="areaBackLoginBtn" class="ghost-btn" type="button">返回登录</button>
+            </div>
+          </section>
+
+          <section id="roleView" class="login-layer role-layer hidden">
+            <div class="role-stage">
+              <div class="role-preview">
+                <img id="selectedRoleSprite" src="/assets/tcp/role/400507/stand.tcp/0/0.png" alt="">
+                <div id="selectedRoleName" class="role-preview-name">请选择角色</div>
+                <div id="selectedRoleMeta" class="role-preview-meta">角色信息会显示在这里</div>
+              </div>
+              <div class="role-side">
+                <div class="flow-card-title">
+                  <h2>选择角色</h2>
+                  <span>最多 5 个角色</span>
+                </div>
+                <div id="roleList" class="role-list"></div>
+              </div>
+              <div class="hud-map-mini-wrap">
+                <div id="minimap" class="minimap hidden"><canvas id="minimapCanvas"></canvas><div id="minimapDot" class="minimap-dot"></div><div id="minimapLabel" class="minimap-label"></div></div>
+              </div>
+            </div>
+            <div class="role-action-row">
+              <button id="enterBtn" class="primary-btn" disabled>进入游戏</button>
+              <button id="showCreateBtn" class="ghost-btn">创建角色</button>
+              <button id="roleBackAreaBtn" class="ghost-btn" type="button">返回选区</button>
+            </div>
+          </section>
+
+          <section id="createRoleView" class="login-layer create-layer hidden">
+            <div class="create-preview">
+              <img id="createRoleSprite" src="/assets/tcp/role/200010/stand.tcp/0/0.png" alt="">
+              <div id="createRoleName" class="role-preview-name">逍遥生</div>
+              <div id="createRoleMeta" class="role-preview-meta">人族 / 均衡</div>
+            </div>
+            <div class="create-panel">
+              <div class="flow-card-title">
+                <h2>创建角色</h2>
+                <span>选择形象</span>
+              </div>
+              <div id="createSpeciesList" class="create-species-list"></div>
+              <select id="speciesId" class="species-select" aria-label="角色模板"></select>
+              <div class="field"><label>角色名</label><input id="roleName" placeholder="输入角色名"></div>
+              <div class="row action-row">
+                <button id="createRoleBtn" class="primary-btn">提交创建</button>
+                <button id="backRoleBtn" class="ghost-btn">返回角色列表</button>
+              </div>
+            </div>
+          </section>
+        </div>
+      </section>
+
+      <section id="gameView" class="game-shell hidden">
+        <div class="pc-stage-wrap">
+          <div class="pc-stage">
+          <div class="map pc-map" id="map">
+            <canvas id="mapCanvas" class="map-canvas"></canvas>
+            <div id="mapBg" class="map-bg"></div>
+            <div class="map-grid"></div>
+            <div id="entityLayer" class="entity-layer"></div>
+            <canvas id="occlusionCanvas" class="occlusion-canvas"></canvas>
+            <div id="moveMarker" class="move-marker hidden"></div>
+            <div class="avatar" id="avatar" style="left:50%;top:50%;"><img id="avatarSprite" class="sprite-frame" src="/assets/tcp/role/400507/stand.tcp/0/0.png" alt="我" onerror="this.remove()"></div>
+            <div id="npcDialog" class="npc-dialog hidden">
+              <div id="npcDialogTitle" class="npc-dialog-title">NPC</div>
+              <div id="npcDialogText" class="npc-dialog-text"></div>
+              <div id="npcDialogMeta" class="npc-dialog-meta"></div>
+              <div id="npcDialogActions" class="npc-dialog-actions"><button id="npcDialogNext" type="button">继续</button><button id="npcDialogClose" type="button">离开</button></div>
+            </div>
+            <div id="battlePanel" class="battle-panel hidden">
+              <div class="battle-topbar">
+                <div id="battleTitle" class="battle-title">战斗</div>
+                <div id="battlePhase" class="battle-phase">等待指令</div>
+              </div>
+              <div id="battleTargetHint" class="battle-target-hint">点击敌方单位选择目标</div>
+              <div class="battle-field">
+                <section class="battle-side battle-side-a">
+                  <div id="battleCampALabel" class="battle-side-label">阵营</div>
+                  <div id="battleCampA" class="battle-camp"></div>
+                </section>
+                <section class="battle-side battle-side-b">
+                  <div id="battleCampBLabel" class="battle-side-label">阵营</div>
+                  <div id="battleCampB" class="battle-camp"></div>
+                </section>
+              </div>
+              <div class="battle-bottom">
+                <div class="battle-log-wrap">
+                  <div class="battle-log-title">战报</div>
+                  <div id="battleLog" class="battle-log"></div>
+                </div>
+                <div class="battle-command-panel">
+                  <div class="battle-select-row">
+                    <label><span>目标</span><select id="battleTarget"></select></label>
+                    <label><span>法术</span><input id="battleSkillName" list="battleSkillOptions" placeholder="选择技能名"><datalist id="battleSkillOptions"></datalist></label>
+                    <label><span>召唤兽</span><select id="battlePetSelect"></select></label>
+                  </div>
+                  <div id="battleCommandHint" class="battle-command-hint"></div>
+                  <div class="battle-actions">
+                    <button id="battleAttackBtn" type="button"><span>攻</span>普通攻击</button>
+                    <button id="battleDefendBtn" type="button"><span>防</span>防御</button>
+                    <button id="battleSpellBtn" type="button"><span>法</span>法术</button>
+                    <button id="battleItemBtn" type="button"><span>物</span>道具</button>
+                    <button id="battleSummonBtn" type="button"><span>召</span>召唤</button>
+                    <button id="battleRecallBtn" type="button"><span>回</span>召回</button>
+                    <button id="battleEscapeBtn" type="button"><span>逃</span>逃跑</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="map-hint">点击地图移动 / 点击NPC对话 / 点击怪物战斗 | 快捷键: M规则层 T聊天 Esc关闭</div>
+          </div>
+          <aside class="pc-hud" aria-label="游戏主界面 HUD">
+            <div class="hud-map-card">
+              <div class="hud-map-row"><strong id="gameMap">-</strong><span id="gamePos">-</span></div>
+              <div class="hud-map-actions">
+                <button id="toggleRulesBtn" type="button">规则层</button>
+                <button type="button" class="hud-mini-action" data-panel="map">小地图</button>
+                <button type="button" class="hud-mini-action" data-panel="guide">指引</button>
+                <button type="button" class="hud-mini-action" data-panel="activity">活动</button>
+                <button type="button" class="hud-mini-action" data-panel="rank">排行</button>
+                <button type="button" class="hud-mini-action" data-panel="partner">伙伴</button>
+              </div>
+            </div>
+
+            <div class="hud-status-row">
+              <div class="hud-status-card pet-card">
+                <img id="hudPetAvatar" src="/assets/img/head/bsk1.png" alt="召唤兽">
+                <div>
+                  <div class="hud-status-title">召唤兽</div>
+                  <div class="hud-status-sub" id="hudPetName">未出战</div>
+                  <div class="hud-mini-bars"><span></span><span></span><span></span></div>
+                </div>
+              </div>
+              <div class="hud-status-card role-card">
+                <img id="hudRoleAvatar" src="/assets/img/head/20001.png" alt="角色">
+                <div class="hud-role-body">
+                  <div class="hud-role-top"><strong id="gameRoleName">-</strong><span>Lv.<em id="gameLevel">-</em></span></div>
+                  <div class="hud-bar hp"><span id="hudHpBar"></span><b>HP <em id="gameHp">-</em></b></div>
+                  <div class="hud-bar mp"><span id="hudMpBar"></span><b>MP <em id="gameMp">-</em></b></div>
+                  <div class="hud-status-sub">战斗：<span id="battleSummary">未进入</span></div>
+                </div>
+              </div>
+            </div>
+
+            <div class="hud-task-card">
+              <div class="hud-section-title">任务追踪</div>
+              <div id="hudTaskList" class="hud-task-list">暂无任务数据</div>
+            </div>
+
+            <div class="hud-chat-panel">
+              <div class="chat-tabs">
+                <span>传音</span><span>世界</span><span>帮派</span><span>队伍</span><span class="active">当前</span>
+              </div>
+              <div id="chatLog" class="chat-log"></div>
+              <div class="hud-chat-input">
+                <select id="chatChannel"><option value="0">当前</option><option value="3">世界</option><option value="1">队伍</option><option value="2">帮派</option></select>
+                <input id="chatInput" placeholder="聊天内容">
+                <button id="chatBtn" type="button">发送</button>
+              </div>
+            </div>
+
+            <div class="hud-hotkey-panel">
+              <button type="button" class="hotkey-toggle" title="快捷栏">‹</button>
+              <div class="hotkey-slots" aria-label="快捷物品栏">
+                <button type="button">1</button><button type="button">2</button><button type="button">3</button><button type="button">4</button>
+                <button type="button">5</button><button type="button">6</button><button type="button">7</button><button type="button">8</button>
+              </div>
+            </div>
+
+            <div class="quickbar pc-quickbar" aria-label="功能快捷栏">
+              <button id="qbChild" type="button" class="hud-icon" style="--icon:url('/assets/img/button/B46.png')" title="孩子"><span>孩子</span></button>
+              <button id="qbBag" type="button" class="hud-icon" style="--icon:url('/assets/img/button/B54.png')" title="背包"><span>背包</span></button>
+              <button id="qbTeam" type="button" class="hud-icon" style="--icon:url('/assets/img/button/B56.png')" title="组队"><span>组队</span></button>
+              <button id="qbPk" type="button" class="hud-icon" style="--icon:url('/assets/img/button/B48.png')" title="切磋"><span>切磋</span></button>
+              <button id="qbGive" type="button" class="hud-icon" style="--icon:url('/assets/img/button/B47.png')" title="给予"><span>给予</span></button>
+              <button id="qbTrade" type="button" class="hud-icon" style="--icon:url('/assets/img/button/B52.png')" title="交易"><span>交易</span></button>
+              <button id="qbMall" type="button" class="hud-icon text-icon" title="商城"><span>商城</span></button>
+              <button id="qbPet" type="button" class="hud-icon" style="--icon:url('/assets/img/button/B58.png')" title="召唤兽"><span>召唤兽</span></button>
+              <button id="qbQuest" type="button" class="hud-icon" style="--icon:url('/assets/img/button/B53.png')" title="任务"><span>任务</span></button>
+              <button id="qbFriend" type="button" class="hud-icon" style="--icon:url('/assets/img/button/B49.png')" title="好友"><span>好友</span></button>
+              <button id="qbGang" type="button" class="hud-icon" style="--icon:url('/assets/img/button/B45.png')" title="帮派"><span>帮派</span></button>
+              <button id="qbRegression" type="button" class="hud-icon" style="--icon:url('/assets/img/button/B55.png')" title="系统"><span>系统</span></button>
+              <button id="qbAttr" type="button" class="hud-icon text-icon" title="属性"><span>属性</span></button>
+              <button id="qbSkill" type="button" class="hud-icon text-icon" title="技能"><span>技能</span></button>
+              <button id="qbMount" type="button" class="hud-icon text-icon" title="坐骑"><span>坐骑</span></button>
+            </div>
+
+            <div class="hud-dev-cache" aria-hidden="true">
+              <div id="attrSummary" class="summary-grid"></div>
+              <div id="entitySummary" class="scroll-list"></div>
+              <div id="itemSummary" class="scroll-list"></div>
+            </div>
+          </aside>
+          </div>
+        </div>
+        <div class="mobile-action-bar" aria-label="手机快捷操作">
+          <button id="mobileMapBtn" type="button">地图</button>
+          <button id="mobileRoleBtn" type="button">角色</button>
+          <button id="mobileBagBtn" type="button">背包</button>
+          <button id="mobileTaskBtn" type="button">任务</button>
+          <button id="mobileSocialBtn" type="button">社交</button>
+          <button id="mobileMenuBtn" type="button">更多</button>
+        </div>
+      </section>
+    </main>
+
+    <div id="detailModal" class="detail-modal hidden">
+      <div class="detail-panel">
+        <div class="detail-head"><div id="detailTitle" class="detail-title">详情</div><button id="detailClose" type="button">关闭</button></div>
+        <div id="detailBody" class="detail-body"></div>
+      </div>
+    </div>
+
+    <div id="inventoryModal" class="inventory-modal hidden" role="dialog" aria-modal="true" aria-labelledby="inventoryTitle">
+      <div class="inventory-window">
+        <div class="inventory-titlebar">
+          <div>
+            <div id="inventoryTitle" class="inventory-title">背包</div>
+            <div id="inventoryStats" class="inventory-stats">0 / 0</div>
+          </div>
+          <button id="inventoryClose" class="inventory-close" type="button" aria-label="关闭背包">×</button>
+        </div>
+        <div class="inventory-body">
+          <div class="inventory-left">
+            <div id="inventoryGrid" class="inventory-grid" aria-label="背包物品"></div>
+            <div class="inventory-footer">
+              <button id="inventoryRefresh" type="button">刷新背包</button>
+              <button id="inventoryProtocolFallback" type="button">协议详情</button>
+            </div>
+          </div>
+          <aside class="inventory-detail">
+            <div id="inventoryDetailTitle" class="inventory-detail-title">请选择物品</div>
+            <div id="inventoryDetailMeta" class="inventory-detail-meta">点击左侧格子查看详情和操作</div>
+            <div id="inventoryDetailRows" class="inventory-detail-rows"></div>
+            <div id="inventoryActions" class="inventory-actions"></div>
+          </aside>
+        </div>
+      </div>
+    </div>
+
+    <div id="roleModal" class="inventory-modal role-modal hidden" role="dialog" aria-modal="true" aria-labelledby="roleWindowTitle">
+      <div class="inventory-window role-window">
+        <div class="inventory-titlebar">
+          <div>
+            <div id="roleWindowTitle" class="inventory-title">人物属性</div>
+            <div id="roleWindowStats" class="inventory-stats">角色数据</div>
+          </div>
+          <button id="roleClose" class="inventory-close" type="button" aria-label="关闭人物属性">×</button>
+        </div>
+        <div class="role-window-body">
+          <aside class="role-portrait-panel">
+            <div class="role-portrait-stage">
+              <img id="roleWindowSprite" src="/assets/tcp/role/400507/stand.tcp/0/0.png" alt="角色形象" onerror="this.remove()">
+            </div>
+            <div id="roleWindowName" class="role-window-name">-</div>
+            <div id="roleWindowMeta" class="role-window-meta">-</div>
+            <div class="role-window-bars">
+              <div class="role-window-bar hp"><span id="roleWindowHpBar"></span><b id="roleWindowHpText">HP -</b></div>
+              <div class="role-window-bar mp"><span id="roleWindowMpBar"></span><b id="roleWindowMpText">MP -</b></div>
+            </div>
+          </aside>
+          <section class="role-attribute-panel">
+            <div id="roleResourcePills" class="role-resource-pills"></div>
+            <div id="roleAttrGrid" class="role-attr-grid"></div>
+            <div class="role-window-footer">
+              <button id="roleRefresh" type="button">刷新属性</button>
+              <button id="roleProtocolFallback" type="button">协议详情</button>
+            </div>
+          </section>
+          <aside class="role-equipment-panel">
+            <div class="role-subtitle">已穿戴装备</div>
+            <div id="roleEquipmentList" class="role-equipment-list"></div>
+          </aside>
+        </div>
+      </div>
+    </div>
+
+    <div id="companionModal" class="inventory-modal companion-modal hidden" role="dialog" aria-modal="true" aria-labelledby="companionTitle">
+      <div class="inventory-window companion-window">
+        <div class="inventory-titlebar">
+          <div>
+            <div id="companionTitle" class="inventory-title">召唤兽 / 坐骑</div>
+            <div id="companionStats" class="inventory-stats">0 个召唤兽 / 0 个坐骑</div>
+          </div>
+          <button id="companionClose" class="inventory-close" type="button" aria-label="关闭召唤兽坐骑">×</button>
+        </div>
+        <div class="companion-tabs">
+          <button id="companionPetTab" type="button" class="active">召唤兽</button>
+          <button id="companionMountTab" type="button">坐骑</button>
+        </div>
+        <div class="companion-body">
+          <section class="companion-list-panel">
+            <div id="companionList" class="companion-list"></div>
+            <div class="inventory-footer">
+              <button id="companionRefresh" type="button">刷新</button>
+              <button id="companionProtocolFallback" type="button">协议详情</button>
+            </div>
+          </section>
+          <aside class="companion-detail">
+            <div id="companionDetailTitle" class="inventory-detail-title">请选择目标</div>
+            <div id="companionDetailMeta" class="inventory-detail-meta">查看召唤兽或坐骑详情</div>
+            <div id="companionDetailRows" class="inventory-detail-rows"></div>
+            <div id="companionActions" class="inventory-actions"></div>
+          </aside>
+        </div>
+      </div>
+    </div>
+
+    <div id="taskModal" class="inventory-modal task-modal hidden" role="dialog" aria-modal="true" aria-labelledby="taskWindowTitle">
+      <div class="inventory-window task-window">
+        <div class="inventory-titlebar">
+          <div>
+            <div id="taskWindowTitle" class="inventory-title">任务</div>
+            <div id="taskWindowStats" class="inventory-stats">暂无任务数据</div>
+          </div>
+          <button id="taskClose" class="inventory-close" type="button" aria-label="关闭任务">×</button>
+        </div>
+        <div class="task-window-body">
+          <section class="task-list-panel">
+            <div id="taskList" class="task-list"></div>
+            <div class="inventory-footer">
+              <button id="taskRefresh" type="button">刷新任务</button>
+              <button id="taskProtocolFallback" type="button">协议详情</button>
+            </div>
+          </section>
+          <aside class="task-detail">
+            <div id="taskDetailTitle" class="inventory-detail-title">请选择任务</div>
+            <div id="taskDetailMeta" class="inventory-detail-meta">查看任务进度和操作</div>
+            <div id="taskDetailRows" class="inventory-detail-rows"></div>
+            <div id="taskActions" class="inventory-actions"></div>
+          </aside>
+        </div>
+      </div>
+    </div>
+
+    <div id="npcModal" class="inventory-modal npc-modal hidden" role="dialog" aria-modal="true" aria-labelledby="npcWindowTitle">
+      <div class="inventory-window npc-window">
+        <div class="inventory-titlebar">
+          <div>
+            <div id="npcWindowTitle" class="inventory-title">NPC 交互</div>
+            <div id="npcWindowStats" class="inventory-stats">NPC 数据</div>
+          </div>
+          <button id="npcWindowClose" class="inventory-close" type="button" aria-label="关闭 NPC 交互">×</button>
+        </div>
+        <div class="npc-window-body">
+          <aside class="npc-window-info">
+            <div class="npc-window-portrait"><img id="npcWindowSprite" src="/assets/tcp/skin/400589/stand.tcp/0/0.png" alt=""><span>NPC</span></div>
+            <div id="npcWindowName" class="role-window-name">-</div>
+            <div id="npcWindowMeta" class="role-window-meta">-</div>
+            <div id="npcWindowRows" class="inventory-detail-rows"></div>
+          </aside>
+          <section class="npc-window-main">
+            <div id="npcWindowTalk" class="npc-window-talk">少侠，有何贵干？</div>
+            <div class="npc-window-footer">
+              <button id="npcWindowNext" type="button">继续</button>
+              <button id="npcWindowProtocolFallback" type="button">协议详情</button>
+            </div>
+          </section>
+          <aside class="npc-window-actions">
+            <div class="role-subtitle">可用操作</div>
+            <div id="npcWindowActions" class="npc-action-grid"></div>
+          </aside>
+        </div>
+      </div>
+    </div>
+
+    <div id="socialModal" class="inventory-modal social-modal hidden" role="dialog" aria-modal="true" aria-labelledby="socialWindowTitle">
+      <div class="inventory-window social-window">
+        <div class="inventory-titlebar">
+          <div>
+            <div id="socialWindowTitle" class="inventory-title">社交</div>
+            <div id="socialWindowStats" class="inventory-stats">队伍 / 好友</div>
+          </div>
+          <button id="socialClose" class="inventory-close" type="button" aria-label="关闭社交">×</button>
+        </div>
+        <div class="social-tabs">
+          <button id="socialTeamTab" type="button" class="active">队伍</button>
+          <button id="socialFriendTab" type="button">好友</button>
+        </div>
+        <div class="social-window-body">
+          <section class="social-list-panel">
+            <div id="socialList" class="social-list"></div>
+            <div class="inventory-footer">
+              <button id="socialRefresh" type="button">刷新</button>
+              <button id="socialProtocolFallback" type="button">协议详情</button>
+            </div>
+          </section>
+          <aside class="social-detail">
+            <div id="socialDetailTitle" class="inventory-detail-title">请选择目标</div>
+            <div id="socialDetailMeta" class="inventory-detail-meta">查看队伍或好友信息</div>
+            <div id="socialDetailRows" class="inventory-detail-rows"></div>
+            <div id="socialActions" class="inventory-actions"></div>
+          </aside>
+        </div>
+      </div>
+    </div>
+
+    <div id="gangModal" class="inventory-modal gang-modal hidden" role="dialog" aria-modal="true" aria-labelledby="gangWindowTitle">
+      <div class="inventory-window gang-window">
+        <div class="inventory-titlebar">
+          <div>
+            <div id="gangWindowTitle" class="inventory-title">帮派</div>
+            <div id="gangWindowStats" class="inventory-stats">帮派 / 帮战 / 管理</div>
+          </div>
+          <button id="gangClose" class="inventory-close" type="button" aria-label="关闭帮派">×</button>
+        </div>
+        <div class="gang-window-body">
+          <section class="social-list-panel">
+            <div id="gangList" class="social-list"></div>
+            <div class="inventory-footer">
+              <button id="gangRefresh" type="button">刷新帮派</button>
+              <button id="gangProtocolFallback" type="button">协议详情</button>
+            </div>
+          </section>
+          <aside class="social-detail">
+            <div id="gangDetailTitle" class="inventory-detail-title">请选择帮派</div>
+            <div id="gangDetailMeta" class="inventory-detail-meta">查看帮派信息和可用操作</div>
+            <div id="gangDetailRows" class="inventory-detail-rows"></div>
+            <div id="gangActions" class="inventory-actions"></div>
+          </aside>
+        </div>
+      </div>
+    </div>
+
+    <div id="tradeModal" class="inventory-modal trade-modal hidden" role="dialog" aria-modal="true" aria-labelledby="tradeWindowTitle">
+      <div class="inventory-window trade-window">
+        <div class="inventory-titlebar">
+          <div>
+            <div id="tradeWindowTitle" class="inventory-title">交易</div>
+            <div id="tradeWindowStats" class="inventory-stats">交易 / 给予 / 摆摊</div>
+          </div>
+          <button id="tradeClose" class="inventory-close" type="button" aria-label="关闭交易">×</button>
+        </div>
+        <div class="social-tabs">
+          <button id="tradeMainTab" type="button" class="active">交易</button>
+          <button id="tradeGiveTab" type="button">给予</button>
+          <button id="tradeStallTab" type="button">摆摊</button>
+        </div>
+        <div class="trade-window-body">
+          <section class="social-list-panel">
+            <div id="tradeList" class="social-list"></div>
+            <div class="inventory-footer">
+              <button id="tradeRefresh" type="button">刷新</button>
+              <button id="tradeProtocolFallback" type="button">协议详情</button>
+            </div>
+          </section>
+          <aside class="social-detail">
+            <div id="tradeDetailTitle" class="inventory-detail-title">请选择目标</div>
+            <div id="tradeDetailMeta" class="inventory-detail-meta">查看交易、给予或摆摊详情</div>
+            <div id="tradeDetailRows" class="inventory-detail-rows"></div>
+            <div id="tradeActions" class="inventory-actions"></div>
+          </aside>
+        </div>
+      </div>
+    </div>
+
+    <div id="shopModal" class="inventory-modal shop-modal hidden" role="dialog" aria-modal="true" aria-labelledby="shopWindowTitle">
+      <div class="inventory-window shop-window">
+        <div class="inventory-titlebar">
+          <div>
+            <div id="shopWindowTitle" class="inventory-title">商店</div>
+            <div id="shopWindowStats" class="inventory-stats">NPC 商店</div>
+          </div>
+          <button id="shopClose" class="inventory-close" type="button" aria-label="关闭商店">×</button>
+        </div>
+        <div class="shop-window-body">
+          <section class="social-list-panel">
+            <div id="shopList" class="social-list"></div>
+            <div class="inventory-footer">
+              <button id="shopRefresh" type="button">刷新商店</button>
+              <button id="shopProtocolFallback" type="button">协议详情</button>
+            </div>
+          </section>
+          <aside class="social-detail">
+            <div id="shopDetailTitle" class="inventory-detail-title">请选择货物</div>
+            <div id="shopDetailMeta" class="inventory-detail-meta">查看价格、数量和购买操作</div>
+            <div id="shopDetailRows" class="inventory-detail-rows"></div>
+            <div id="shopActions" class="inventory-actions"></div>
+          </aside>
+        </div>
+      </div>
+    </div>
+
+    <button id="debugToggle" class="debug-toggle" type="button">调试</button>
+    <aside id="debugPanel" class="side debug-panel hidden">
+      <h2 style="margin:0 0 12px;color:#ffd27c;">联调日志</h2>
+      <div id="log" class="log"></div>
+      <div class="row" style="margin-top: 10px;">
+        <input id="manualAction" placeholder="action" style="width: 110px;">
+        <input id="manualParams" placeholder="params" style="flex: 1;">
+        <button id="manualSendBtn">发送</button>
+      </div>
+    </aside>
+  </div>
+
+  <script src="/assets/scripts/utils/jm-sum.js" defer></script>
+  <script src="/assets/scripts/utils/role-appearance.js" defer></script>
+  <script src="/assets/scripts/ui/developer-mode.js" defer></script>
+  <script src="/assets/scripts/main.js" defer></script>
+</body>
+</html>
